@@ -112,6 +112,11 @@ export const BODY_FEATURES = {
     const sw = norm(sub(p.left_shoulder, p.right_shoulder));
     return sw > 1e-6 ? norm(sub(p.left_wrist, p.right_wrist)) / sw : null;
   } },
+  // 팔별 팔꿈치 각도 (푸시업 깊이를 양팔 따로 판정할 때)
+  elbow_angle_left: { keypoints: ["left_shoulder", "left_elbow", "left_wrist"],
+    compute: (p) => angleDeg(p.left_shoulder, p.left_elbow, p.left_wrist) },
+  elbow_angle_right: { keypoints: ["right_shoulder", "right_elbow", "right_wrist"],
+    compute: (p) => angleDeg(p.right_shoulder, p.right_elbow, p.right_wrist) },
   // 손목이 같은 쪽 어깨보다 바깥(어깨 중점 반대쪽)으로 나간 가로 거리 / 어깨 너비. 양손 중 큰 값.
   hand_out: { keypoints: both("shoulder", "wrist"), compute: (p) => {
     const sw = norm(sub(p.left_shoulder, p.right_shoulder));
@@ -162,6 +167,11 @@ export function validateConfig(cfg) {
   if (!(smoothing > 0 && smoothing <= 1)) throw new Error("smoothing must be in (0, 1]");
   const step = cfg.score_step ?? 1;
   if (!(Number.isInteger(step) && step >= 1 && step <= 100)) throw new Error("score_step must be an integer in [1, 100]");
+  for (const [side, s] of Object.entries(cfg.depth.sides ?? {})) {
+    if (!["left", "right"].includes(side) || !(s.feature in ALL_FEATURES) || !s.code) {
+      throw new Error(`depth.sides.${side}: needs a known feature and a code`);
+    }
+  }
   for (const c of cfg.form_checks ?? []) {
     if (!(c.feature in ALL_FEATURES)) throw new Error(`form check ${c.code}: unknown feature ${c.feature}`);
     if (!["min", "max", "mean"].includes(c.stat)) throw new Error(`form check ${c.code}: stat must be min, max or mean`);
@@ -282,9 +292,16 @@ export class ThresholdJudge {
   judge(summary) {
     const { depth, form_checks: checks = [] } = this.cfg;
     const feedback = [];
-    const shortfall = Math.max(0, summary.primaryMin - depth.target);
+    // 양쪽을 따로 보는 설정이면 이 반복에서 보인 쪽의 최솟값, 아니면(또는 둘 다 안 보였으면) 주 특징
+    const mins = Object.fromEntries(Object.entries(depth.sides ?? {})
+      .filter(([, s]) => summary.stats[s.feature]).map(([side, s]) => [side, summary.stats[s.feature].min]));
+    const seen = Object.values(mins);
+    const deepest = seen.length ? Math.max(...seen) : summary.primaryMin; // 덜 내려간 쪽 기준
+    const shortfall = Math.max(0, deepest - depth.target);
     const depthPenalty = Math.min(shortfall * depth.penalty_per_degree, 100 - depth.min_score);
-    if (summary.primaryMin > depth.target + depth.tolerance) feedback.push(depth.code);
+    const short = Object.keys(mins).filter((side) => mins[side] > depth.target + depth.tolerance);
+    if (seen.length === 2 && short.length === 1) feedback.push(depth.sides[short[0]].code);
+    else if (deepest > depth.target + depth.tolerance) feedback.push(depth.code);
 
     let formPenalty = 0;
     for (const c of checks) {

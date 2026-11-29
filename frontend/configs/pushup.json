@@ -15,7 +15,17 @@
     "target": 125,
     "tolerance": 0,
     "penalty_per_degree": 2.0,
-    "min_score": 60
+    "min_score": 60,
+    "sides": {
+      "left": {
+        "feature": "elbow_angle_left",
+        "code": "shallow_depth_left"
+      },
+      "right": {
+        "feature": "elbow_angle_right",
+        "code": "shallow_depth_right"
+      }
+    }
   },
   "form_checks": [
     {

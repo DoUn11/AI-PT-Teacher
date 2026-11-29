@@ -228,6 +228,32 @@ def test_pushup_wide_hands_flagged():
     assert ok.score == 100 and ok.feedback == ()
 
 
+def test_pushup_depth_names_the_arm_that_did_not_bend():
+    # 양팔을 따로 본다: 목표 125도보다 덜 굽힌 팔을 알려 주고, 감점은 덜 굽힌 팔 기준으로 한 번만 한다
+    judge = ThresholdJudge(load_exercise_config("pushup"))
+
+    def rep(left=None, right=None, primary=140):
+        stats = {}
+        if left is not None:
+            stats["elbow_angle_left"] = {"min": left, "max": 170, "mean": 150}
+        if right is not None:
+            stats["elbow_angle_right"] = {"min": right, "max": 170, "mean": 150}
+        return RepSummary(index=1, start_t=0, end_t=1, primary_feature="elbow_angle", primary_min=primary, stats=stats)
+
+    def result(r):
+        j = judge.judge(r)
+        return j.score, j.feedback
+
+    assert result(rep(left=110, right=140)) == (70, ("shallow_depth_right",))
+    assert result(rep(left=140, right=110)) == (70, ("shallow_depth_left",))
+    assert result(rep(left=140, right=135)) == (70, ("shallow_depth",))
+    assert result(rep(left=110, right=120, primary=140)) == (100, ())
+    # 한쪽 팔만 보였으면 어느 팔인지 비교할 수 없어 일반 문구
+    assert result(rep(left=140)) == (70, ("shallow_depth",))
+    # 양팔 다 안 보였으면 횟수 세기에 쓴 각도로 판정
+    assert result(rep(primary=140)) == (70, ("shallow_depth",))
+
+
 # ---- 약한 조건 보정 칸 (enabled, live, full_at, stat mean, score_step) ----
 # 프론트엔드 frontend/tests/analysis.test.js 의 같은 이름 테스트와 숫자가 같아야 한다.
 
@@ -321,7 +347,8 @@ def test_body_features_on_frontal_pose():
     v = extract_features(frontal_pose(-0.9)).values
     expected = {"torso_sw": 2.5, "knee_gap": 0.9, "hip_flex": 177.137595, "knee_lat": 0.0, "ankle_lift": 0.0,
                 "head_pitch": 0.02, "head_yaw": 0.0, "elbow_angle_both": 175.030259,
-                "shoulder_angle_both": 14.172338, "hand_ratio": 1.75, "hand_out": 0.375}
+                "shoulder_angle_both": 14.172338, "hand_ratio": 1.75, "hand_out": 0.375,
+                "elbow_angle_left": 175.030259, "elbow_angle_right": 175.030259}
     for k, x in expected.items():
         assert v[k] == pytest.approx(x, abs=1e-5), k
     lifted = extract_features(frontal_pose(0.1)).values

@@ -24,6 +24,9 @@ class DepthRule:
     tolerance: float  # target + tolerance 보다 얕으면 피드백 코드를 낸다
     penalty_per_degree: float
     min_score: float  # 깊이 때문에 떨어질 수 있는 점수의 하한
+    # 선택: 양팔(양쪽)을 따로 판정. {"left": {"feature": ..., "code": ...}, "right": {...}}
+    # 한쪽만 덜 내려가면 그쪽 code, 양쪽 다(또는 한쪽만 보임)이면 위의 code. 감점은 덜 내려간 쪽 기준.
+    sides: dict[str, dict[str, str]] | None = None
 
 
 STATS = ("min", "max", "mean")
@@ -121,6 +124,9 @@ class ExerciseConfig:
             raise ValueError("depth.min_score must be in [0, 100]")
         if not 1 <= self.score_step <= 100:
             raise ValueError("score_step must be in [1, 100]")
+        for side, s in (self.depth.sides or {}).items():
+            if side not in ("left", "right") or s.get("feature") not in FEATURES or not s.get("code"):
+                raise ValueError(f"depth.sides.{side}: needs a known feature and a code")
         for c in self.form_checks:
             if c.feature not in FEATURES:
                 raise ValueError(f"form check {c.code!r}: unknown feature {c.feature!r}")

@@ -54,9 +54,16 @@ class ThresholdJudge:
         depth = cfg.depth
         feedback: list[str] = []
 
-        shortfall = max(0.0, summary.primary_min - depth.target)
+        # 양쪽을 따로 보는 설정이면 이 반복에서 보인 쪽의 최솟값, 아니면(또는 둘 다 안 보였으면) 주 특징
+        mins = {side: summary.stats[s["feature"]]["min"] for side, s in (depth.sides or {}).items()
+                if s["feature"] in summary.stats}
+        deepest = max(mins.values()) if mins else summary.primary_min  # 덜 내려간 쪽 기준
+        shortfall = max(0.0, deepest - depth.target)
         depth_penalty = min(shortfall * depth.penalty_per_degree, 100.0 - depth.min_score)
-        if summary.primary_min > depth.target + depth.tolerance:
+        short = [side for side, v in mins.items() if v > depth.target + depth.tolerance]
+        if len(mins) == 2 and len(short) == 1:
+            feedback.append(depth.sides[short[0]]["code"])
+        elif deepest > depth.target + depth.tolerance:
             feedback.append(depth.code)
 
         form_penalty = 0.0

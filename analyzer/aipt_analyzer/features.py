@@ -145,6 +145,10 @@ def _hand_out(p):
     return max(outs)
 
 
+def _elbow_angle_of(side: str):
+    return lambda p: angle_deg(p[f"{side}_shoulder"], p[f"{side}_elbow"], p[f"{side}_wrist"])
+
+
 def _both(*joints: str) -> tuple[str, ...]:
     return tuple(f"{s}_{j}" for s in ("left", "right") for j in joints)
 
@@ -170,6 +174,9 @@ BODY_FEATURES: dict[str, BodyFeatureDef] = {
     "shoulder_angle_both": BodyFeatureDef(_both("hip", "shoulder", "elbow"), _shoulder_angle_both),
     "hand_ratio": BodyFeatureDef(_both("shoulder", "wrist"), _hand_ratio),
     "hand_out": BodyFeatureDef(_both("shoulder", "wrist"), _hand_out),
+    # 팔별 팔꿈치 각도 (푸시업 깊이를 양팔 따로 판정할 때)
+    "elbow_angle_left": BodyFeatureDef(("left_shoulder", "left_elbow", "left_wrist"), _elbow_angle_of("left")),
+    "elbow_angle_right": BodyFeatureDef(("right_shoulder", "right_elbow", "right_wrist"), _elbow_angle_of("right")),
 }
 ALL_FEATURES = {**FEATURES, **BODY_FEATURES}
 

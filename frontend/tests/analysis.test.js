@@ -146,6 +146,25 @@ test("pushup wide hands are flagged", () => {
   assert.deepEqual(judge.judge(rep(0.25)), { score: 100, feedback: [] });
 });
 
+test("pushup depth names the arm that did not bend", () => {
+  // 양팔을 따로 본다: 목표 125도보다 덜 굽힌 팔을 알려 주고, 감점은 덜 굽힌 팔 기준으로 한 번만 한다
+  const judge = new ThresholdJudge(validateConfig(load("pushup")));
+  const rep = ({ left, right, primary = 140 } = {}) => {
+    const stats = {};
+    if (left !== undefined) stats.elbow_angle_left = { min: left, max: 170, mean: 150 };
+    if (right !== undefined) stats.elbow_angle_right = { min: right, max: 170, mean: 150 };
+    return { primaryMin: primary, stats };
+  };
+  assert.deepEqual(judge.judge(rep({ left: 110, right: 140 })), { score: 70, feedback: ["shallow_depth_right"] });
+  assert.deepEqual(judge.judge(rep({ left: 140, right: 110 })), { score: 70, feedback: ["shallow_depth_left"] });
+  assert.deepEqual(judge.judge(rep({ left: 140, right: 135 })), { score: 70, feedback: ["shallow_depth"] });
+  assert.deepEqual(judge.judge(rep({ left: 110, right: 120 })), { score: 100, feedback: [] });
+  // 한쪽 팔만 보였으면 어느 팔인지 비교할 수 없어 일반 문구
+  assert.deepEqual(judge.judge(rep({ left: 140 })), { score: 70, feedback: ["shallow_depth"] });
+  // 양팔 다 안 보였으면 횟수 세기에 쓴 각도로 판정
+  assert.deepEqual(judge.judge(rep()), { score: 70, feedback: ["shallow_depth"] });
+});
+
 // ---- 약한 조건 보정 칸 (enabled, live, full_at, stat mean, score_step) ----
 // 파이썬 분석기 tests/test_core.py 의 같은 이름 테스트와 숫자가 같아야 한다.
 
@@ -217,7 +236,8 @@ test("invalid weak-condition fields are rejected", () => {
 test("body features on a frontal pose", () => {
   const v = extractFeatures(frontalPose(-0.9)).values;
   const expected = { torso_sw: 2.5, knee_gap: 0.9, hip_flex: 177.137595, knee_lat: 0, ankle_lift: 0, head_pitch: 0.02,
-    head_yaw: 0, elbow_angle_both: 175.030259, shoulder_angle_both: 14.172338, hand_ratio: 1.75, hand_out: 0.375 };
+    head_yaw: 0, elbow_angle_both: 175.030259, shoulder_angle_both: 14.172338, hand_ratio: 1.75, hand_out: 0.375,
+    elbow_angle_left: 175.030259, elbow_angle_right: 175.030259 };
   for (const [k, x] of Object.entries(expected)) near(v[k], x, 1e-5);
   const lifted = extractFeatures(frontalPose(0.1)).values;
   near(lifted.knee_gap, -0.1, 1e-9);

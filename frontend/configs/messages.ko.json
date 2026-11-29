@@ -1,5 +1,7 @@
 {
   "shallow_depth": "더 깊이 내려가세요",
+  "shallow_depth_left": "왼팔을 더 굽혀 내려가세요",
+  "shallow_depth_right": "오른팔을 더 굽혀 내려가세요",
   "trunk_lean": "상체를 더 세우세요",
   "body_line": "몸을 일직선으로 유지하세요",
   "knee_low": "무릎을 골반 높이까지 올리세요",
