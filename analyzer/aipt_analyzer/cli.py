@@ -9,7 +9,8 @@ import sys
 import cv2
 
 from aipt_analyzer.config import available_exercises, load_exercise_config, load_messages
-from aipt_analyzer.estimators import create_estimator
+from aipt_analyzer.estimators import TimedEstimator, create_estimator
+from aipt_analyzer.posefix import LegRepairEstimator
 from aipt_analyzer.overlay import Overlay
 from aipt_analyzer.control import ExerciseControl
 from aipt_analyzer.pipeline import run_pipeline
@@ -28,8 +29,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--thresholds", help="학습/보정된 설정 JSON (--exercise의 내장 설정을 대체)")
     p.add_argument("--source", default="tcp://192.168.1.101:8888",
                    help="tcp://<Pi IP>:8888 | mqtt://<브로커>[:1883][/토픽] | 웹캠 번호(0) | 영상 파일 경로")
-    p.add_argument("--estimator", default="yolo")
-    p.add_argument("--model", default="yolo11n-pose.pt", help="자세 추정 모델 가중치")
+    p.add_argument("--model", default=None,
+                   help="MediaPipe 모델: lite(가장 빠름) | full(기본, 정확도와 속도의 균형) | heavy(가장 정확, 느림) 또는 .task 파일 경로. "
+                        "처음 쓸 때 ~/.cache/aipt-analyzer에 내려받는다")
     p.add_argument("--backend", default="http://127.0.0.1:8000", help="백엔드 주소")
     p.add_argument("--no-upload", action="store_true", help="백엔드에 결과를 올리지 않는다")
     p.add_argument("--record", metavar="DIR", help="학습용 데이터를 이 폴더 아래에 기록한다")
@@ -97,7 +99,10 @@ def main(argv: list[str] | None = None) -> int:
             info_publisher = AnalysisPublisher(args.publish_info, cfg)
         if args.control:
             control = ExerciseControl(args.control)
-        estimator = create_estimator(args.estimator, model=args.model)
+        estimator = create_estimator("mediapipe", **({} if args.model is None else {"model": args.model}))
+        estimator = TimedEstimator(estimator, f"mediapipe/{args.model or 'full'}")
+        if not args.no_repair:
+            estimator = LegRepairEstimator(estimator)
         # 웹이 시작/종료를 누르는 쪽(--control)이면 준비 상태로 기다리고, 아니면 켜자마자 세션을 연다
         station = Station(cfg, client=client, build_overlay=build_overlay, record_dir=args.record,
                           info=info_publisher, autostart=control is None)
@@ -113,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
             on_result=info_publisher.update if info_publisher else None,
             switch=(lambda: station.step(control.take())) if control else None,
         )
+        if getattr(estimator, "repaired", 0):
+            print(f"발목 보정: {estimator.repaired}프레임")
         print(f"완료: {station.parts.analyzer.counter.reps}회")
         return 0
     except (RuntimeError, FileNotFoundError, ValueError) as e:

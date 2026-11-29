@@ -1,7 +1,7 @@
 // Pi 카메라 화면: 백엔드가 MQTT로 받은 영상(MJPEG)과 연결 상태, 최근 연결 기록
-import { AuthError } from "./api.js?v=20261129.1";
-import { h } from "./dom.js?v=20261129.1";
-import { createAnalysisPanel } from "./analysis-panel.js?v=20261129.1";
+import { AuthError } from "./api.js?v=20261129.4";
+import { h } from "./dom.js?v=20261129.4";
+import { createAnalysisPanel } from "./analysis-panel.js?v=20261129.4";
 
 const STATUS_POLL_MS = 2000;
 const ANALYSIS_POLL_MS = 400; // 횟수·각도가 실시간처럼 보이도록 영상 상태보다 자주

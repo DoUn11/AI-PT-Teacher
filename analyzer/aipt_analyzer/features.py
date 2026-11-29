@@ -171,7 +171,20 @@ BODY_FEATURES: dict[str, BodyFeatureDef] = {
     "hand_ratio": BodyFeatureDef(_both("shoulder", "wrist"), _hand_ratio),
     "hand_out": BodyFeatureDef(_both("shoulder", "wrist"), _hand_out),
 }
-ALL_FEATURES = {**FEATURES, **BODY_FEATURES}
+
+
+@dataclass(frozen=True)
+class RelativeFeatureDef:
+    """다른 특징을 '그 사람이 서 있을 때의 값'으로 나눈 값 (1이면 서 있을 때와 같다). Analyzer가 기준을 모아 계산한다."""
+
+    base: str
+
+
+DERIVED_FEATURES: dict[str, RelativeFeatureDef] = {
+    # 몸통/어깨폭은 체형·카메라 각도에 따라 값 자체가 달라서, 절대 기준(1.313) 대신 내 기준 대비 얼마나 줄었는지로 숙임을 본다
+    "torso_sw_rel": RelativeFeatureDef("torso_sw"),
+}
+ALL_FEATURES = {**FEATURES, **BODY_FEATURES, **DERIVED_FEATURES}
 
 
 @dataclass(frozen=True)

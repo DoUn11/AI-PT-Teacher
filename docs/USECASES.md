@@ -63,7 +63,7 @@
  Raspberry Pi 카메라                       PC                                    서버                       브라우저
  ──────────────────       ┌──────────────────────────────────────┐   ┌──────────────────────┐   ┌─────────────────────┐
   pi_mqtt_publisher ──JPEG──▶ mosquitto ──▶ analyzer (Station)      │   │ FastAPI backend       │   │ 홈 / 운동 / 기록     │
-  (systemd 자동 시작)  ai_pt/cam/frame      · 자세 추정(YOLO)         │   │ · 영상(MJPEG) 중계     │◀─▶│                     │
+  (systemd 자동 시작)  ai_pt/cam/frame      · 자세 추정(MediaPipe)     │   │ · 영상(MJPEG) 중계     │◀─▶│                     │
                                             · 반복 카운트·판정        │   │ · 분석 정보 중계       │   │ 운동 탭:             │
                                             · 부위별 약점 계산        │   │ · 세션 시작/종료 명령  │   │  시작 · 종료 버튼    │
                                             └─▶ ai_pt/cam/analyzed ───┼──▶│                      │   │  관절선 영상 + 패널   │

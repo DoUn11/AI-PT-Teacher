@@ -1,9 +1,9 @@
 // 홈: 오늘 할 운동 추천, 연속 운동일, 주간 활동, 부위별 약점, 기기 준비 상태.
-import { AuthError } from "./api.js?v=20261129.1";
-import { createBodyMap } from "./body-map.js?v=20261129.1";
-import { h, exerciseLabel } from "./dom.js?v=20261129.1";
-import { homeView } from "./insights-view.js?v=20261129.1";
-import { partRow, scoreRing } from "./report.js?v=20261129.1";
+import { AuthError } from "./api.js?v=20261129.4";
+import { createBodyMap } from "./body-map.js?v=20261129.4";
+import { h, exerciseLabel } from "./dom.js?v=20261129.4";
+import { homeView } from "./insights-view.js?v=20261129.4";
+import { partRow, scoreRing } from "./report.js?v=20261129.4";
 
 const views = new WeakMap();
 

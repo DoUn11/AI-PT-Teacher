@@ -45,7 +45,7 @@ class ExerciseControl:
 
         {"exercise": "kneeup"}                      운동 고르기 (select)
         {"action": "start", "exercise": "kneeup",
-         "plan": {"sets": 3, "reps": 10, "rest_seconds": 60}}   세션 시작 (plan 생략하면 목표 없이 자유롭게)
+         "plan": {"sets": 3, "reps": 10, "rest_seconds": 60}}   세션 시작 (plan 생략 = 목표 없이 자유롭게)
         {"action": "stop"}                          세션 종료
         {"action": "skip_rest"}                     휴식 건너뛰기
 

@@ -11,8 +11,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# 자세 추정 모델 (torch를 끌고 와서 무거우므로 분리)
-yolo = ["ultralytics>=8.3"]
+# MediaPipe 자세 추정 (기본). 모델 파일(lite/full/heavy)은 처음 쓸 때 ~/.cache/aipt-analyzer에 내려받는다
+mediapipe = ["mediapipe>=0.10"]
 # Pi가 MQTT로 보내는 영상을 받을 때 (--source mqtt://...)
 mqtt = ["paho-mqtt>=2.0"]
 dev = ["pytest>=8", "paho-mqtt>=2.0"]

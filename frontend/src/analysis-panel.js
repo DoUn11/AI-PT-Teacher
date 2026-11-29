@@ -1,7 +1,7 @@
 // 영상 아래 분석 패널. 한 번 만들어 두고 값만 바꿔 그린다 (게이지·점수 링이 부드럽게 움직이도록).
-import { exerciseLabel, h } from "./dom.js?v=20261129.1";
-import { progressView } from "./plan-view.js?v=20261129.1";
-import { analysisView, selectErrorText, selectorView, sessionErrorText } from "./analysis-view.js?v=20261129.1";
+import { exerciseLabel, h } from "./dom.js?v=20261129.4";
+import { progressView } from "./plan-view.js?v=20261129.4";
+import { analysisView, selectErrorText, selectorView, sessionErrorText } from "./analysis-view.js?v=20261129.4";
 
 const SELECT_TIMEOUT_MS = 6000; // 이 시간 안에 analyzer가 바뀌지 않으면 실패로 본다
 const STOP_TIMEOUT_MS = 12000; // 종료는 남은 반복을 올리고 세션을 닫느라 더 걸린다
@@ -256,7 +256,8 @@ export function createAnalysisPanel(messages = {}, { exercises = [], onSelect = 
     stateLabel.dataset.state = !v.online ? "off" : v.session.active ? "active" : "idle";
     stateLabel.lastChild.textContent = !v.online ? "분석기 꺼짐" : sessionPending === "stop" ? "저장 중" : v.session.active ? (v.session.supported ? "운동 중" : "분석 중") : "준비 중";
     el.dataset.status = v.progress?.status ?? "free";
-    title.textContent = v.exercise ? exerciseLabel(v.exercise) : "운동";
+    // 운동 중일 때만 운동 이름을 보인다. 끝난 뒤의 분석기는 마지막 운동을 기억하고 있어서 다른 운동을 시작하는 순간 옛 이름이 보일 수 있다
+    title.textContent = v.session.active && v.exercise ? exerciseLabel(v.exercise) : "운동";
     const pv = v.session.active ? progressView(v.progress) : null;
     sets.hidden = !pv;
     rest.hidden = !pv || !pv.headline;

@@ -4,7 +4,7 @@ Pi 카메라 영상을 PC에서 받아 **자세를 분석하고 영상 위에 �
 백엔드로 올리고, 학습용 데이터는 파일로 남긴다.
 
 ```
-Pi (H.264 TCP:8888 또는 MQTT JPEG) → LiveSource / MqttSource → PoseEstimator(YOLO) → Analyzer → Overlay(영상 위 표시)
+Pi (H.264 TCP:8888 또는 MQTT JPEG) → LiveSource / MqttSource → PoseEstimator(MediaPipe) → Analyzer → Overlay(영상 위 표시)
                                                            │  ├→ SessionRecorder (학습 데이터)
                                                            │  └→ UploadWorker → 백엔드
                                                   features → counter → judge
@@ -15,7 +15,7 @@ Pi (H.264 TCP:8888 또는 MQTT JPEG) → LiveSource / MqttSource → PoseEstimat
 ```bash
 cd analyzer
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python -e ".[dev,yolo]"     # yolo는 torch를 받아 무겁다
+uv pip install --python .venv/bin/python -e ".[dev,mediapipe,mqtt]"   # 모델 파일은 처음 실행할 때 ~/.cache/aipt-analyzer에 자동으로 내려받는다 (YOLO는 .[yolo], torch를 받아 무겁다)
 
 # 백엔드(../backend)를 띄운 상태에서. 계정은 먼저 /api/v1/auth/register로 만든다.
 export AIPT_EMAIL=me@example.com AIPT_PASSWORD=...             # 없으면 실행 시 물어본다
@@ -117,7 +117,7 @@ aipt_analyzer/
   counter.py     rep 상태 머신
   judges.py      RepJudge 인터페이스 + 임계값 판정기 + 레지스트리
   analyzer.py    프레임 파이프라인 (스무딩 포함)
-  estimators.py  PoseEstimator 레지스트리 + YOLO 어댑터
+  estimators.py  PoseEstimator 레지스트리 + MediaPipe 어댑터
   sources.py     tcp 스트림/웹캠(항상 최신 프레임만) / 파일
   overlay.py     영상 위 표시 (한글은 PIL 폰트, 없으면 영문)
   recorder.py    학습 데이터 기록
@@ -128,7 +128,7 @@ aipt_analyzer/
 ## 검증 범위와 한계
 
 - 합성 키포인트로 로직을 테스트했다(41개). 실제 백엔드 서버와 연결해 업로드·저장까지 확인했다.
-- **아직 실제로 돌려 보지 않은 것**: 실제 Pi 스트림(`tcp://`) 수신, YOLO 추정(`ultralytics` 미설치 상태로 테스트), 실제 사람 영상. 이 부분은 어댑터 로직만 가짜 결과 객체로 테스트했다.
+- **아직 실제로 돌려 보지 않은 것**: 실제 Pi 스트림(`tcp://`) 수신, 실제 사람 영상. 이 부분은 어댑터 로직만 가짜 결과 객체로 테스트했다.
 - Pi 스트림에 적용한 FFmpeg 저지연 옵션(`OPENCV_FFMPEG_CAPTURE_OPTIONS`)은 실제 스트림에서 효과를 확인해야 한다.
 - 한 명(화면에서 가장 큰 사람)만 분석한다. 푸시업 같은 수평 자세에서 키포인트가 흔들릴 수 있어 실측 보정이 필요하다.
 - 한 세션 안에서 카메라 쪽 몸이 바뀌면(몸을 돌리면) 특징이 불연속할 수 있다.
@@ -156,3 +156,20 @@ aipt_analyzer/
 - 반복마다 `parts`(팔·몸통·다리 약점, 0~1)를 함께 올린다. 판정기가 지적한 항목만 보고 계산한다(`severity.rep_parts`).
 - 분석 정보 JSON은 `v: 3`부터 `session: {state: idle|active, id, started_at, last}`를, `v: 4`부터 `session.progress`(세트 번호, 세트 내 횟수, 상태 ready|working|resting, 남은 초)를 싣는다.
 - 전체 흐름과 화면은 [../docs/USECASES.md](../docs/USECASES.md).
+
+## 발목 보정과 모델 크기
+
+정면에서 한쪽 무릎을 들면 들어 올린 다리가 서 있는 다리에 가려져서, 작은 모델은 **들어 올린 발목을 서 있는 다리의 발목 자리에 찍는** 일이 잦다 (관절선의 발목이 다른 다리를 따라간다).
+이러면 두 발목의 높이 차(`ankle_lift`)가 0이 되어, 무릎을 충분히 올렸는데도 니업의 "무릎을 골반 높이까지 올리세요"(`knee_low`)가 붙는다.
+`posefix.py`가 이런 불가능한 발목(무릎에서 정강이 길이로는 너무 멀거나 서 있는 발목과 겹침, 또는 안 보임)만 '무릎 바로 아래'로 고친다. 정상으로 보이는 발목과 서 있을 때는 건드리지 않고, 정말 덜 올린 동작은 그대로 지적한다. 기본으로 켜져 있고 `--no-repair`로 끈다.
+
+- 모델이 작을수록 가려진 관절과 헐렁한 옷에 약하다. 기본 추정기는 **MediaPipe `full`**(정확도와 속도의 균형)이다. `--model lite`(가장 빠름, 보정 데이터를 뽑은 모델) 또는 `heavy`(가장 정확, 느림)로 바꿀 수 있고, `run_mqtt.sh`에서는 `POSE_MODEL=heavy ./run_mqtt.sh`. 프레임당 걸리는 시간이 10초마다 로그에 나오니 Pi 영상으로 직접 비교해 보면 된다.
+- 판정 기준값(`configs/*.json`)은 MediaPipe lite로 뽑은 데이터로 보정한 값이라 MediaPipe와 가장 잘 맞는다.
+
+## 사람 기준으로 판정하는 특징 (상체 숙임)
+
+몸통 길이/어깨 너비(`torso_sw`)는 체형·카메라 각도·모델에 따라 값 자체가 달라서, 절대 기준(1.313)으로 판정하면 정자세에도 "상체를 숙이지 말고 곧게 세우세요"(`spine_bend`)가 자주 붙었다 (실사용 기록에서 니업 88회 중 55회).
+그래서 니업의 `spine_bend`는 `torso_sw_rel`(= `torso_sw` / 그 사람이 서 있을 때의 중앙값)로 판정한다 (`baseline.py`, `analyzer.py`). 서 있는 프레임(`waiting`/`up`)에서 기준을 모으고, 세션이 시작될 때 새로 잡고, 준비·휴식·세트가 바뀌어도 이어 쓴다. 기준이 생기기 전(약 0.5초)에는 판정하지 않는다.
+
+- 현재 값: 반복 평균이 기준의 **0.93 미만**이면 지적, **0.83**이면 최대 감점. 데이터 없이 정한 출발값이라 `configs/kneeup.json`(과 `calibrate.py`의 `fixed_checks`)에서 조정한다. 실시간 경고는 끄고 반복이 끝난 뒤에만 알린다.
+- 새 '내 기준' 특징은 `features.py`의 `DERIVED_FEATURES`에 한 줄 추가하면 설정에서 쓸 수 있다.

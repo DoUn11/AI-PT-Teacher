@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from aipt_analyzer import Analyzer, Judgement, Pose, build_judge, load_exercise_config, register_judge
-from aipt_analyzer.estimators import create_estimator, pose_from_yolo_result
+from aipt_analyzer.estimators import create_estimator
 from aipt_analyzer.pipeline import PipelineParts, run_pipeline
 from aipt_analyzer.recorder import SessionRecorder
 from aipt_analyzer.results import RepResult, RepSummary
@@ -53,29 +53,6 @@ def test_unknown_judge_type_is_a_clear_error():
 
 
 # ---- 추정기 ---------------------------------------------------------------
-
-
-def _fake_result(n_people):
-    xy = np.zeros((n_people, 17, 2))
-    if n_people > 1:
-        xy[1] += 7  # 두 번째 사람을 구분할 표식
-    conf = np.full((n_people, 17), 0.9)
-    boxes = np.array([[0, 0, 10, 10], [0, 0, 100, 200]][:n_people], dtype=float)
-    return SimpleNamespace(keypoints=SimpleNamespace(xy=xy, conf=conf), boxes=SimpleNamespace(xyxy=boxes))
-
-
-def test_yolo_result_picks_the_largest_person():
-    pose = pose_from_yolo_result(_fake_result(2))
-    assert pose.xy[0, 0] == 7  # 박스가 더 큰 두 번째 사람
-
-
-def test_yolo_result_without_people_or_conf():
-    assert pose_from_yolo_result(SimpleNamespace(keypoints=None, boxes=None)) is None
-    empty = SimpleNamespace(keypoints=SimpleNamespace(xy=np.zeros((0, 17, 2)), conf=None), boxes=None)
-    assert pose_from_yolo_result(empty) is None
-    no_conf = _fake_result(1)
-    no_conf.keypoints.conf = None
-    assert pose_from_yolo_result(no_conf).conf.min() == 1.0
 
 
 def test_unknown_estimator_is_a_clear_error():

@@ -78,8 +78,16 @@ class ExerciseConfig:
     min_keypoint_conf: float
     depth: DepthRule
     score_step: int = 1  # 점수를 이 단위로 반올림한다 (10이면 100, 90, ..., 0)
+    # 반복의 min/max/mean(판정에 쓰는 통계)을 모을 때의 스무딩 가중치. 생략하면 smoothing과 같다.
+    # 값을 부드럽게 하면 빠르게 스쳐 가는 극값(무릎을 가장 높이 든 순간 등)이 깎여, 기준 근처의 정동작이 틀린 것으로 나온다.
+    # 보정 데이터는 스무딩 없이 뽑은 min/max라서, 극값으로 판정하는 운동은 1.0(스무딩 없음)을 쓴다.
+    stat_smoothing: float | None = None
     form_checks: tuple[FormCheck, ...] = ()
     judge: dict[str, Any] = field(default_factory=lambda: {"type": "threshold"})
+
+    @property
+    def stat_alpha(self) -> float:
+        return self.smoothing if self.stat_smoothing is None else self.stat_smoothing
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> "ExerciseConfig":
@@ -100,6 +108,7 @@ class ExerciseConfig:
                 min_keypoint_conf=float(d.get("min_keypoint_conf", 0.3)),
                 depth=depth,
                 score_step=int(d.get("score_step", 1)),
+                stat_smoothing=None if d.get("stat_smoothing") is None else float(d["stat_smoothing"]),
                 form_checks=checks,
                 judge=dict(d.get("judge", {"type": "threshold"})),
             )
@@ -115,6 +124,8 @@ class ExerciseConfig:
             raise ValueError("count_threshold must be lower than up_threshold")
         if not 0 < self.smoothing <= 1:
             raise ValueError("smoothing must be in (0, 1]")
+        if self.stat_smoothing is not None and not 0 < self.stat_smoothing <= 1:
+            raise ValueError("stat_smoothing must be in (0, 1]")
         if self.min_rep_seconds < 0:
             raise ValueError("min_rep_seconds must be >= 0")
         if not 0 <= self.depth.min_score <= 100:
