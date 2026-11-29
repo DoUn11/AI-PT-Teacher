@@ -158,9 +158,8 @@ journalctl -u aipt-camera -f                          # mqtt connected / sent=..
 | 640x480, WiFi 절전 끔 | **68ms** | 89ms | 29.8 |
 | 640x480, WiFi 절전 켬 | 71ms | 96ms | 25.9 |
 | 1280x720, WiFi 절전 끔 | 85ms | 119ms | 28.3 |
-| Pi 단독 추론 (비교) | - | - | 6.9 |
 
-추론: YOLO11n-pose, PC CPU (Ryzen 7 8845HS).
+※ 추론 FPS는 이전 구성(다른 자세 추정 모델, PC CPU Ryzen 7 8845HS)에서 잰 값이라 지금 모델과는 다르다. 지연 수치는 영상 전송 구간 기준이다.
 
 ### Pi 부하 (PC 수신 30fps 유지)
 

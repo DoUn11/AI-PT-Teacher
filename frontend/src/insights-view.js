@@ -1,6 +1,6 @@
 // 리포트·홈·기록 화면용 값 계산. DOM을 건드리지 않는 순수 함수라 노드에서 테스트한다.
-import { scoreTier, severityHue } from "./analysis-view.js?v=20261129.1";
-import { exerciseLabel } from "./dom.js?v=20261129.1";
+import { scoreTier, severityHue } from "./analysis-view.js?v=20261129.4";
+import { exerciseLabel } from "./dom.js?v=20261129.4";
 
 export const PART_ORDER = ["arms", "torso", "legs"];
 export const PART_LABELS = { arms: "팔", torso: "몸통", legs: "다리" };

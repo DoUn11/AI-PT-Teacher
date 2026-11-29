@@ -1,8 +1,8 @@
 // 세션 리포트: 점수, 부위별 약점(몸 그림), 다음에 신경 쓸 것, 많이 지적된 자세, 반복별 흐름.
-import { createBodyMap } from "./body-map.js?v=20261129.1";
-import { h } from "./dom.js?v=20261129.1";
-import { reportView } from "./insights-view.js?v=20261129.1";
-import { changeView, planResultView } from "./plan-view.js?v=20261129.1";
+import { createBodyMap } from "./body-map.js?v=20261129.4";
+import { h } from "./dom.js?v=20261129.4";
+import { reportView } from "./insights-view.js?v=20261129.4";
+import { changeView, planResultView } from "./plan-view.js?v=20261129.4";
 
 const fmtDate = (iso) => new Date(iso).toLocaleString("ko-KR", { dateStyle: "medium", timeStyle: "short" });
 

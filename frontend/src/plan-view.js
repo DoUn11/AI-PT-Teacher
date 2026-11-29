@@ -1,7 +1,7 @@
 // 운동 카드·목표 설정·세트 진행 화면용 값 계산 (DOM 없음, 노드에서 테스트한다).
-import { exerciseLabel } from "./dom.js?v=20261129.1";
-import { PART_LABELS } from "./insights-view.js?v=20261129.1";
-import { scoreTier } from "./analysis-view.js?v=20261129.1";
+import { exerciseLabel } from "./dom.js?v=20261129.4";
+import { PART_LABELS } from "./insights-view.js?v=20261129.4";
+import { scoreTier } from "./analysis-view.js?v=20261129.4";
 
 // 카드에 보여 줄 운동 정보. parts는 그 운동에서 자세를 보는 부위.
 export const EXERCISE_META = {

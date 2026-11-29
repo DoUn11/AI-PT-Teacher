@@ -12,7 +12,9 @@
 #
 # 백엔드(8000)에 업로드하려고 이메일/비밀번호를 물어본다. 백엔드 없이 쓰려면 --no-upload.
 # AIPT_EMAIL/AIPT_PASSWORD 환경변수가 있으면 묻지 않는다. 터미널이 아닌 곳(입력 불가)에서는 자동으로 --no-upload.
-# 환경변수: MQTT_PORT(1883) MQTT_TOPIC(ai_pt/cam/frame) MQTT_ANALYZED_TOPIC(ai_pt/cam/analyzed)
+# 자세 추정: MediaPipe. POSE_MODEL=lite(가장 빠름) | full(기본) | heavy(가장 정확, 느림).
+#   프레임당 걸리는 시간이 10초마다 로그에 나온다 (자세 추정 ...: 프레임당 N ms).
+# 환경변수: POSE_MODEL MQTT_PORT(1883) MQTT_TOPIC(ai_pt/cam/frame) MQTT_ANALYZED_TOPIC(ai_pt/cam/analyzed)
 #           MQTT_ANALYSIS_TOPIC(ai_pt/cam/analysis) MQTT_CONTROL_TOPIC(ai_pt/cam/control) AIPT_EMAIL AIPT_PASSWORD
 set -euo pipefail
 
@@ -32,7 +34,7 @@ MOSQUITTO="$(command -v mosquitto || echo /opt/homebrew/opt/mosquitto/sbin/mosqu
 PYTHON="$ROOT/analyzer/.venv/bin/python"
 
 [[ -x "$MOSQUITTO" ]] || { echo "mosquitto가 없습니다: brew install mosquitto" >&2; exit 1; }
-[[ -x "$PYTHON" ]] || { echo "analyzer 환경이 없습니다: cd analyzer && uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e '.[dev,yolo,mqtt]'" >&2; exit 1; }
+[[ -x "$PYTHON" ]] || { echo "analyzer 환경이 없습니다: cd analyzer && uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e '.[dev,mediapipe,mqtt]'" >&2; exit 1; }
 
 BROKER_PID=""
 cleanup() {
@@ -62,6 +64,6 @@ fi
 
 echo "수신 대기: mqtt://localhost:$PORT/$TOPIC  (Pi는 --host <이 PC의 주소>)"
 cd "$ROOT/analyzer"
-"$PYTHON" -m aipt_analyzer --exercise "$EXERCISE" --source "mqtt://localhost:$PORT/$TOPIC" \
+"$PYTHON" -m aipt_analyzer --exercise "$EXERCISE" ${POSE_MODEL:+--model "$POSE_MODEL"} --source "mqtt://localhost:$PORT/$TOPIC" \
   --publish "mqtt://localhost:$PORT/$ANALYZED_TOPIC" --publish-info "mqtt://localhost:$PORT/$ANALYSIS_TOPIC" \
   --control "mqtt://localhost:$PORT/$CONTROL_TOPIC" "$@"

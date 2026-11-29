@@ -1,9 +1,9 @@
-import "./appearance.js?v=20261129.1";
-import { Api, AuthError, DEFAULT_BASE } from "./api.js?v=20261129.1";
-import { loadDashboard } from "./dashboard.js?v=20261129.1";
-import { loadHome } from "./home.js?v=20261129.1";
-import { mountWorkout } from "./workout.js?v=20261129.1";
-import { DISPLAY_EXERCISE_LABELS } from "./dom.js?v=20261129.1";
+import "./appearance.js?v=20261129.4";
+import { Api, AuthError, DEFAULT_BASE } from "./api.js?v=20261129.4";
+import { loadDashboard } from "./dashboard.js?v=20261129.4";
+import { loadHome } from "./home.js?v=20261129.4";
+import { mountWorkout } from "./workout.js?v=20261129.4";
+import { DISPLAY_EXERCISE_LABELS } from "./dom.js?v=20261129.4";
 
 const $ = (id) => document.getElementById(id);
 const api = new Api(DEFAULT_BASE);

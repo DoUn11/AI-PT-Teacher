@@ -8,6 +8,7 @@
   "count_threshold": 0.58,
   "min_rep_seconds": 0.3,
   "smoothing": 0.6,
+  "stat_smoothing": 1.0,
   "min_keypoint_conf": 0.3,
   "score_step": 10,
   "depth": {

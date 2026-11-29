@@ -17,6 +17,7 @@ FEATURE_PARTS: dict[str, tuple[str, ...]] = {
     "body_line": ("torso", "legs"),
     "trunk_lean": ("torso",),
     "torso_sw": ("torso",),
+    "torso_sw_rel": ("torso",),
     "knee_gap": ("legs",),
     "hip_flex": ("torso", "legs"),
     "knee_lat": ("legs",),

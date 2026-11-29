@@ -64,7 +64,7 @@ class FramePublisher:
         self._client.loop_stop()
 
 
-INFO_VERSION = 4  # 2: checks(조건별 판정) 추가, 값은 소수 3자리 / 3: session(운동 세션 상태) / 4: session.progress(세트 진행)
+INFO_VERSION = 4  # 2: checks(조건별 판정), 소수 3자리 / 3: session(세션 상태) / 4: session.progress(세트 진행)
 MAX_REP_HISTORY = 12
 
 

@@ -8,6 +8,7 @@
   "count_threshold": 0.58,
   "min_rep_seconds": 0.3,
   "smoothing": 0.6,
+  "stat_smoothing": 1.0,
   "min_keypoint_conf": 0.3,
   "score_step": 10,
   "depth": {
@@ -32,16 +33,16 @@
     },
     {
       "code": "spine_bend",
-      "feature": "torso_sw",
-      "stat": "min",
-      "limit": 1.313,
+      "feature": "torso_sw_rel",
+      "stat": "mean",
+      "limit": 0.93,
       "direction": "below",
-      "full_at": 1.248,
+      "full_at": 0.83,
       "penalty": 20,
       "tier": "medium",
-      "live": true,
+      "live": false,
       "enabled": true,
-      "_ba_rep": 0.82
+      "_note": "2026-11-29: 절대 기준(torso_sw < 1.313)이 체형·카메라 각도에 따라 정자세에도 자주 걸려(실사용 62%), 서 있을 때의 값(사람 기준) 대비 평균 7% 넘게 줄면 지적하는 방식으로 바꿈. 0.93/0.83은 데이터 없이 정한 출발값이라 실사용으로 조정할 것. 실시간 경고는 끔."
     },
     {
       "code": "gaze_front",

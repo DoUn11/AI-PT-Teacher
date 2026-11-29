@@ -1,11 +1,11 @@
 // 운동 탭: 운동 카드 -> 목표(세트·횟수·강도) 설정 -> 시작하면 영상과 세트 진행 화면으로. 끝나면 리포트로 간다.
-import { AuthError } from "./api.js?v=20261129.1";
-import { sessionErrorText } from "./analysis-view.js?v=20261129.1";
-import { exerciseLabel, h } from "./dom.js?v=20261129.1";
-import { mountPiCamera } from "./pi-camera.js?v=20261129.1";
+import { AuthError } from "./api.js?v=20261129.4";
+import { sessionErrorText } from "./analysis-view.js?v=20261129.4";
+import { exerciseLabel, h } from "./dom.js?v=20261129.4";
+import { mountPiCamera } from "./pi-camera.js?v=20261129.4";
 import {
   PACE_HINTS, PACE_LABELS, PACE_ORDER, cardView, changeView, estimate, formatRest, normalizeSetup, needsSave, setupDefaults, volumeText,
-} from "./plan-view.js?v=20261129.1";
+} from "./plan-view.js?v=20261129.4";
 
 const NS = "http://www.w3.org/2000/svg";
 const POLL_MS = 1500;
@@ -51,6 +51,13 @@ function stepper({ label, value, min, max, step = 1, format = (v) => String(v), 
   const el = h("div", { class: "stepper" }, h("span", { class: "stepper-label" }, label), h("div", { class: "stepper-control" }, minus, out, plus));
   sync();
   return { el, get: () => current, set(v) { current = Math.min(max, Math.max(min, v)); sync(); } };
+}
+
+function forgetExerciseInUrl() {
+  const url = new URL(location.href);
+  if (!url.searchParams.has("exercise")) return;
+  url.searchParams.delete("exercise");
+  history.replaceState(null, "", url);
 }
 
 // ctx: { api, messages, onAuthError, navigate }
@@ -224,6 +231,7 @@ export function mountWorkout(root, ctx) {
       if (wanted && view === "cards") {
         const plan = plans.find((p) => p.exercise === wanted);
         wanted = null;
+        forgetExerciseInUrl(); // 한 번 열었으면 주소에서 지운다. 남겨 두면 새로고침·뒤로 가기마다 같은 설정창이 다시 뜬다
         if (plan) openSetup(plan);
       }
     } catch (e) {

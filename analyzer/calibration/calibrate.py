@@ -35,19 +35,28 @@ EXERCISES = {
     "kneeup": {
         "csv": "kneeup_C.csv",
         "base": {"primary_feature": "knee_gap", "up_threshold": 0.68, "count_threshold": 0.58,
-                 "min_rep_seconds": 0.3},
+                 "min_rep_seconds": 0.3,
+                 # 극값(무릎을 가장 높이 든 순간)으로 판정하므로 통계는 스무딩 없이 모은다. 보정 데이터도 스무딩 없는 min/max다
+                 "stat_smoothing": 1.0},
         "checks": [
             ("knee_low", "ok_kneeup", "ankle_lift", "max", "strong", True),
-            ("spine_bend", "ok_spine", "torso_sw", "min", "medium", True),
             ("gaze_front", "ok_gaze", "head_yaw", "max", "weak", False),
             ("leg_tension", "ok_tension", "knee_gap", "min", "weak", False),
         ],
-    },
+        # 데이터로 정하지 않는 고정 조건. 척추(숙임)는 절대 기준(torso_sw)이 체형·카메라 각도에 따라 정자세에도 자주 걸려서,
+        # 서 있을 때의 값(사람 기준) 대비 줄어든 비율(torso_sw_rel)로 판정한다 (2026-11-29, kneeup.json과 같게)
+        "fixed_checks": [
+            {"code": "spine_bend", "feature": "torso_sw_rel", "stat": "mean", "limit": 0.93, "direction": "below",
+             "full_at": 0.83, "penalty": 20, "tier": "medium", "live": False, "enabled": True,
+             "_note": "2026-11-29: 절대 기준(torso_sw < 1.313)이 정자세에도 자주 걸려(실사용 62%) 서 있을 때의 값 대비 평균 7% 넘게 줄면 지적하는 방식으로 바꿈. 0.93/0.83은 데이터 없이 정한 출발값이라 실사용으로 조정할 것. 실시간 경고는 끔."},
+        ],    },
     "sidecrunch": {
         "csv": "sidecrunch_C.csv",
         "exclude_types": ["028"],
         "base": {"primary_feature": "knee_gap", "up_threshold": 0.68, "count_threshold": 0.58,
-                 "min_rep_seconds": 0.3},
+                 "min_rep_seconds": 0.3,
+                 # 극값(무릎을 가장 높이 든 순간)으로 판정하므로 통계는 스무딩 없이 모은다. 보정 데이터도 스무딩 없는 min/max다
+                 "stat_smoothing": 1.0},
         "checks": [
             ("hands_behind_head", "ok_hands", "elbow_angle_both", "mean", "strong", True),
             ("knee_side", "ok_side", "knee_lat", "max", "strong", True),

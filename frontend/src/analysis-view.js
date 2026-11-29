@@ -11,6 +11,7 @@ export const FEATURE_META = {
   elbow_angle_both: { label: "팔꿈치 각도(양팔)", unit: "°" },
   shoulder_angle_both: { label: "어깨 각도(양팔)", unit: "°" },
   torso_sw: { label: "상체 숙임", unit: "" },
+  torso_sw_rel: { label: "상체 숙임 (내 기준 대비)", unit: "" },
   knee_gap: { label: "무릎 높이", unit: "" },
   knee_lat: { label: "무릎 옆으로", unit: "" },
   ankle_lift: { label: "발목 높이 차", unit: "" },

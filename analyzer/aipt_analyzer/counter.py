@@ -38,8 +38,10 @@ class RepCounter:
         self._start_t = 0.0
         self._stats: dict[str, _Stat] = {}
 
-    def update(self, values: Mapping[str, float], t: float) -> RepSummary | None:
-        """프레임 하나를 반영한다. 반복이 한 번 끝났으면 그 요약을 돌려준다."""
+    def update(self, values: Mapping[str, float], t: float, stat_values: Mapping[str, float] | None = None) -> RepSummary | None:
+        """프레임 하나를 반영한다. 반복이 한 번 끝났으면 그 요약을 돌려준다.
+
+        values로 단계(올라감/내려감)를 가리고, 반복의 min/max/mean 통계는 stat_values(없으면 values)로 모은다."""
         cfg = self._cfg
         v = values[cfg.primary_feature]
         summary: RepSummary | None = None
@@ -59,7 +61,7 @@ class RepCounter:
                 summary = self._finish(t)
                 self._state = "up"
             else:
-                for name, value in values.items():
+                for name, value in (stat_values if stat_values is not None else values).items():
                     self._stats.setdefault(name, _Stat()).add(value)
                 if v <= cfg.count_threshold:
                     self._reached = True

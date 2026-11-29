@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from typing import Callable
 
 from aipt_analyzer.analyzer import Analyzer
+from aipt_analyzer.baseline import Baseline
 from aipt_analyzer.config import ExerciseConfig, load_exercise_config
 from aipt_analyzer.control import Command, Plan
 from aipt_analyzer.overlay import Overlay
@@ -51,6 +52,7 @@ class Station:
         self.started_at: datetime | None = None
         self.last: dict | None = None  # 방금 끝난 세션 요약 (웹이 리포트로 이동하는 데 쓴다)
         self.plan: Plan | None = None
+        self.baseline = Baseline()  # 이 세션에서 서 있을 때의 값. 준비·휴식·세트가 바뀌어 분석기를 새로 만들어도 이어 쓴다
         self.set_index = 0
         self.reps_done = 0
         self.status = "working"  # working | ready | resting (state가 active일 때)
@@ -66,15 +68,19 @@ class Station:
         self._publish()
 
     # ---- 부품 ------------------------------------------------------------
+    def _analyzer(self) -> Analyzer:
+        return Analyzer(self.cfg, start_count=self.reps_done, baseline=self.baseline)
+
     def _quiet_parts(self) -> PipelineParts:
         """횟수를 세지 않고 올리지도 않는 부품 (대기·준비·휴식). 이미 한 횟수에서 이어서 표시한다."""
-        return PipelineParts(Analyzer(self.cfg, start_count=self.reps_done), self._build_overlay(self.cfg), None, None)
+        return PipelineParts(self._analyzer(), self._build_overlay(self.cfg), None, None)
 
     def _working_parts(self) -> PipelineParts:
-        return PipelineParts(Analyzer(self.cfg, start_count=self.reps_done), self._build_overlay(self.cfg), self._recorder, self._worker)
+        return PipelineParts(self._analyzer(), self._build_overlay(self.cfg), self._recorder, self._worker)
 
     def _open(self, cfg: ExerciseConfig, plan: Plan | None) -> None:
         self.cfg, self.plan = cfg, plan
+        self.baseline = Baseline()  # 새 세션은 처음부터 (사람이나 카메라 위치가 바뀌었을 수 있다)
         self.session_id = None
         if self._client is not None:
             try:

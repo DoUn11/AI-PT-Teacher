@@ -1,9 +1,9 @@
 // 운동 기록: 점수 추이, 약점 부위, 세션 목록. 세션을 누르면 리포트가 열린다 (?session=ID).
-import { AuthError } from "./api.js?v=20261129.1";
-import { createBodyMap } from "./body-map.js?v=20261129.1";
-import { DISPLAY_EXERCISE_LABELS, PLANNED_EXERCISE_LABELS, exerciseLabel, h } from "./dom.js?v=20261129.1";
-import { PART_LABELS, PART_ORDER, levelOf, partView, scoreTrend } from "./insights-view.js?v=20261129.1";
-import { partRow, renderReport } from "./report.js?v=20261129.1";
+import { AuthError } from "./api.js?v=20261129.4";
+import { createBodyMap } from "./body-map.js?v=20261129.4";
+import { DISPLAY_EXERCISE_LABELS, PLANNED_EXERCISE_LABELS, exerciseLabel, h } from "./dom.js?v=20261129.4";
+import { PART_LABELS, PART_ORDER, levelOf, partView, scoreTrend } from "./insights-view.js?v=20261129.4";
+import { partRow, renderReport } from "./report.js?v=20261129.4";
 
 const views = new WeakMap();
 const fmtDate = (iso) => new Date(iso).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" });
