@@ -83,3 +83,14 @@ def test_timed_estimator_passes_results_through_and_reports(caplog):
         out = [timed.estimate(None) for _ in range(4)]
     assert out == [None, "pose", None, "pose"]
     assert any("fake" in r.message and "ms" in r.message for r in caplog.records)
+
+
+def test_cli_options_exist_and_have_the_expected_defaults():
+    # main()이 읽는 모든 옵션이 파서에 있어야 한다 (옵션을 지우다 실행할 때 AttributeError가 난 적이 있다)
+    from aipt_analyzer.cli import build_parser
+
+    args = build_parser().parse_args(["--exercise", "kneeup"])
+    for name in ("model", "no_repair", "no_upload", "no_show", "record", "publish", "publish_info", "control", "seconds", "backend", "source", "thresholds", "messages"):
+        assert hasattr(args, name), name
+    assert args.model is None and args.no_repair is False
+    assert build_parser().parse_args(["--exercise", "kneeup", "--no-repair", "--model", "heavy"]).no_repair is True

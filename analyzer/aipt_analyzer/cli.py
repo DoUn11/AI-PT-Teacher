@@ -32,6 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--model", default=None,
                    help="MediaPipe 모델: lite(가장 빠름) | full(기본, 정확도와 속도의 균형) | heavy(가장 정확, 느림) 또는 .task 파일 경로. "
                         "처음 쓸 때 ~/.cache/aipt-analyzer에 내려받는다")
+    p.add_argument("--no-repair", action="store_true", help="들어 올린 다리의 발목 보정을 끈다 (원본 추정 결과로 판정)")
     p.add_argument("--backend", default="http://127.0.0.1:8000", help="백엔드 주소")
     p.add_argument("--no-upload", action="store_true", help="백엔드에 결과를 올리지 않는다")
     p.add_argument("--record", metavar="DIR", help="학습용 데이터를 이 폴더 아래에 기록한다")
